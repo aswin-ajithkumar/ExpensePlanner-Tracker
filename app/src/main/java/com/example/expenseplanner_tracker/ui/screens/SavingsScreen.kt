@@ -1,5 +1,6 @@
 package com.example.expenseplanner_tracker.ui.screens
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -20,6 +21,7 @@ import com.example.expenseplanner_tracker.ui.components.PremiumCard
 import com.example.expenseplanner_tracker.ui.components.MonthSwitcher
 import kotlin.math.pow
 
+@SuppressLint("DefaultLocale")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
@@ -375,6 +377,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
     }
 }
 
+@SuppressLint("DefaultLocale")
 @Composable
 fun PercentageControlRow(
     label: String,
@@ -438,6 +441,7 @@ fun PresetButton(
     }
 }
 
+@SuppressLint("DefaultLocale")
 @Composable
 fun ProjectionBlock(years: Int, monthly: Double) {
     val rate = 0.05

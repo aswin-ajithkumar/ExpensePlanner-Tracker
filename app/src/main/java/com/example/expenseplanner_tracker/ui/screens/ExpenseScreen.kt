@@ -1,6 +1,6 @@
 package com.example.expenseplanner_tracker.ui.screens
 
-import androidx.compose.foundation.background
+import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,13 +14,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.expenseplanner_tracker.model.ExpenseCategory
-import com.example.expenseplanner_tracker.model.Transaction
 import com.example.expenseplanner_tracker.model.TransactionType
 import com.example.expenseplanner_tracker.ui.ExpenseViewModel
 import com.example.expenseplanner_tracker.ui.components.*
@@ -30,6 +28,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
+@SuppressLint("DefaultLocale")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
@@ -71,7 +70,7 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = String.format("₹%.2f", totalExpenses),
-                        style = MaterialTheme.typography.headlineLarge,
+                        style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -234,7 +233,7 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                                 onDismissRequest = { dropdownExpanded = false },
                                 modifier = Modifier.fillMaxWidth(0.7f)
                             ) {
-                                ExpenseCategory.values().forEach { category ->
+                                ExpenseCategory.entries.forEach { category ->
                                     DropdownMenuItem(
                                         text = { Text(category.displayName) },
                                         onClick = {
@@ -318,6 +317,7 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
     }
 }
 
+@SuppressLint("DefaultLocale")
 @Composable
 fun CategoryBreakdownCard(
     title: String,

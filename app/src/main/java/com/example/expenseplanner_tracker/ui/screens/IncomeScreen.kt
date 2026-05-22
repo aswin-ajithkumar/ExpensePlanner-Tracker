@@ -1,5 +1,6 @@
 package com.example.expenseplanner_tracker.ui.screens
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.example.expenseplanner_tracker.model.Transaction
 import com.example.expenseplanner_tracker.model.TransactionType
 import com.example.expenseplanner_tracker.ui.ExpenseViewModel
 import com.example.expenseplanner_tracker.ui.components.IncomeGreen
@@ -26,6 +26,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
+@SuppressLint("DefaultLocale")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IncomeScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
@@ -67,7 +68,7 @@ fun IncomeScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = String.format("₹%.2f", totalIncome),
-                        style = MaterialTheme.typography.headlineLarge,
+                        style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = IncomeGreen
                     )

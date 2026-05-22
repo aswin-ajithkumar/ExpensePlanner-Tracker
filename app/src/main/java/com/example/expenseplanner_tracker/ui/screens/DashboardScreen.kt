@@ -1,5 +1,6 @@
 package com.example.expenseplanner_tracker.ui.screens
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -8,7 +9,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -31,6 +31,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+@SuppressLint("DefaultLocale")
 @Composable
 fun DashboardScreen(
     viewModel: ExpenseViewModel,
@@ -45,7 +46,7 @@ fun DashboardScreen(
     val currentMonthNet = totalIncome - viewModel.totalExpenses - viewModel.totalManualSavings
     val netDisposable = carryOver + currentMonthNet
 
-    val recSavings = viewModel.recommendedSavingsAmount
+    viewModel.recommendedSavingsAmount
     val recSpend = viewModel.recommendedSpendAmount
 
     // 1. Calculate cumulative transaction values for the Bezier chart
@@ -54,7 +55,7 @@ fun DashboardScreen(
         val end = viewModel.getSelectedMonthEnd()
         val monthTx = viewModel.transactions.filter { it.date in start..end }.sortedBy { it.date }
         if (monthTx.isEmpty()) {
-            listOf(0f, 0f, 0f)
+            listOf(0f, 0f)
         } else {
             var runningBalance = viewModel.carryOverBalance
             val list = mutableListOf<Float>()
@@ -93,27 +94,10 @@ fun DashboardScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "Finance Planner",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
-                }
-                IconButton(onClick = {}) {
-                    Box {
-                        /*Icon(
-                            imageVector = Icons.Default.Notifications,
-                            contentDescription = "Alerts",
-                            tint = Color.White,
-                            modifier = Modifier.size(26.dp)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFF6359E9))
-                                .align(Alignment.TopEnd)
-                        )*/
-                    }
                 }
             }
         }
@@ -144,7 +128,7 @@ fun DashboardScreen(
                         )
                         Text(
                             text = String.format("₹%,.2f", netDisposable),
-                            style = MaterialTheme.typography.headlineLarge,
+                            style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
@@ -473,7 +457,7 @@ fun DashboardScreen(
     }
 }
 
-@Composable
+/*@Composable
 fun MiniStatBlock(label: String, value: String, color: Color) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -497,8 +481,9 @@ fun MiniStatBlock(label: String, value: String, color: Color) {
             color = MaterialTheme.colorScheme.onSurface
         )
     }
-}
+}*/
 
+@SuppressLint("DefaultLocale")
 @Composable
 fun TransactionRow(
     transaction: Transaction,
