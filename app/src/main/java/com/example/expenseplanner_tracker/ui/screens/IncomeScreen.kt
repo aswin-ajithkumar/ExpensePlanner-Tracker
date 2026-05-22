@@ -1,0 +1,238 @@
+package com.example.expenseplanner_tracker.ui.screens
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.example.expenseplanner_tracker.model.Transaction
+import com.example.expenseplanner_tracker.model.TransactionType
+import com.example.expenseplanner_tracker.ui.ExpenseViewModel
+import com.example.expenseplanner_tracker.ui.components.IncomeGreen
+import com.example.expenseplanner_tracker.ui.components.PremiumCard
+import com.example.expenseplanner_tracker.ui.components.MonthSwitcher
+import android.app.DatePickerDialog
+import androidx.compose.ui.platform.LocalContext
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun IncomeScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
+    val incomeList = viewModel.filteredTransactions.filter { it.type == TransactionType.INCOME }
+    val totalIncome = viewModel.totalIncome
+
+    var showAddDialog by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(top = 16.dp, bottom = 80.dp)
+        ) {
+            // Month Switcher Header
+            item {
+                MonthSwitcher(
+                    selectedMonth = viewModel.selectedMonth.value,
+                    selectedYear = viewModel.selectedYear.value,
+                    onPreviousMonth = { viewModel.previousMonth() },
+                    onNextMonth = { viewModel.nextMonth() }
+                )
+            }
+
+            // Summary Card
+            item {
+                PremiumCard(
+                    backgroundColor = IncomeGreen.copy(alpha = 0.1f),
+                    borderColor = IncomeGreen.copy(alpha = 0.3f)
+                ) {
+                    Text(
+                        text = "TOTAL RECORDED INCOME",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = IncomeGreen
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = String.format("₹%.2f", totalIncome),
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = IncomeGreen
+                    )
+                }
+            }
+
+            // Incomes Header
+            item {
+                Text(
+                    text = "Income Streams",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            if (incomeList.isEmpty()) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 40.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No income recorded. Tap the + button to add one!",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                        )
+                    }
+                }
+            } else {
+                items(incomeList, key = { it.id }) { tx ->
+                    TransactionRow(
+                        transaction = tx,
+                        onDelete = { viewModel.deleteTransaction(tx) }
+                    )
+                }
+            }
+        }
+
+        // Floating Action Button
+        FloatingActionButton(
+            onClick = { showAddDialog = true },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            containerColor = IncomeGreen,
+            contentColor = MaterialTheme.colorScheme.onPrimary
+        ) {
+            Icon(Icons.Default.Add, contentDescription = "Add Income")
+        }
+
+        // Add Income Dialog
+        if (showAddDialog) {
+            var title by remember { mutableStateOf("") }
+            var amountStr by remember { mutableStateOf("") }
+            var source by remember { mutableStateOf("") }
+            var showError by remember { mutableStateOf(false) }
+
+            val context = LocalContext.current
+            var selectedDate by remember { mutableStateOf(Calendar.getInstance()) }
+            val datePickerDialog = remember {
+                DatePickerDialog(
+                    context,
+                    { _, year, month, dayOfMonth ->
+                        selectedDate = Calendar.getInstance().apply {
+                            set(Calendar.YEAR, year)
+                            set(Calendar.MONTH, month)
+                            set(Calendar.DAY_OF_MONTH, dayOfMonth)
+                        }
+                    },
+                    selectedDate.get(Calendar.YEAR),
+                    selectedDate.get(Calendar.MONTH),
+                    selectedDate.get(Calendar.DAY_OF_MONTH)
+                )
+            }
+
+            AlertDialog(
+                onDismissRequest = { showAddDialog = false },
+                title = { Text("Add Income Source", fontWeight = FontWeight.Bold) },
+                text = {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        OutlinedTextField(
+                            value = title,
+                            onValueChange = { title = it },
+                            label = { Text("Title (e.g. Monthly Salary)") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = amountStr,
+                            onValueChange = { amountStr = it },
+                            label = { Text("Amount (₹)") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = source,
+                            onValueChange = { source = it },
+                            label = { Text("Source Category (e.g. Job, Freelance)") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        // Elegant read-only Date field with a select button
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { datePickerDialog.show() }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column {
+                                Text("Transaction Date", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault()).format(selectedDate.time),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                            TextButton(onClick = { datePickerDialog.show() }) {
+                                Text("Select Date")
+                            }
+                        }
+
+                        if (showError) {
+                            Text(
+                                text = "Please enter a valid title, amount, and source.",
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            val amt = amountStr.toDoubleOrNull()
+                            if (title.isNotBlank() && amt != null && amt > 0 && source.isNotBlank()) {
+                                viewModel.addTransaction(
+                                    title = title,
+                                    amount = amt,
+                                    type = TransactionType.INCOME,
+                                    sourceOrGoal = source,
+                                    date = selectedDate.timeInMillis
+                                )
+                                showAddDialog = false
+                            } else {
+                                showError = true
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = IncomeGreen)
+                    ) {
+                        Text("Add")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showAddDialog = false }) {
+                        Text("Cancel")
+                    }
+                }
+            )
+        }
+    }
+}
