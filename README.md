@@ -10,13 +10,13 @@ A modern, high-fidelity personal finance tracker and budget planner Android appl
 
 |               Dashboard                |         Overview & Analytics         |            Savings Plan            |
 |:--------------------------------------:|:------------------------------------:|:----------------------------------:|
-| [Dashboard](screenshots/Dashboard.jpg) | [Overview](screenshots/Overview.jpg) | [Savings](screenshots/Savings.jpg) |
+| ![Dashboard](./screenshots/Dashboard.jpg) | ![Overview](./screenshots/Overview.jpg) | ![Savings](./screenshots/Savings.jpg) |
 
 ### Transaction Flows
 
 |            Quick Add Modal            |             Add Expense Flow              |
 |:-------------------------------------:|:-----------------------------------------:|
-| [Quick Add](screenshots/QuickAdd.jpg) | [Add Expense](screenshots/AddExpense.jpg) |
+| ![Quick Add](./screenshots/QuickAdd.jpg) | ![Add Expense](./screenshots/AddExpense.jpg) |
 
 ---
 
