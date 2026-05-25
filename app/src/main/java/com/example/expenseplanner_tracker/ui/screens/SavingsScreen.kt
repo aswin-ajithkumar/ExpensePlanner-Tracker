@@ -71,7 +71,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = String.format("₹%.2f", totalSavings),
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.ExtraBold,
                     color = IncomeGreen
                 )
@@ -437,7 +437,7 @@ fun PresetButton(
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)
     ) {
-        Text(text = text, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium)
+        Text(text = text, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, modifier = Modifier.padding(8.dp))
     }
 }
 
