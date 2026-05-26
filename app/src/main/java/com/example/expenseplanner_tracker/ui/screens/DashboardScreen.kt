@@ -8,8 +8,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -38,6 +40,8 @@ fun DashboardScreen(
     modifier: Modifier = Modifier,
     onQuickAddClick: () -> Unit = {}
 ) {
+    var showThemeSettingsDialog by remember { mutableStateOf(false) }
+
     val totalIncome = viewModel.totalIncome
     val totalSavings = viewModel.totalSavings
     val totalSpending = viewModel.totalSpending
@@ -82,7 +86,7 @@ fun DashboardScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)
     ) {
-        // Mockup Header with logo on left, notifications on right
+        // Mockup Header with logo on left, settings button on right
         item {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
@@ -96,7 +100,22 @@ fun DashboardScreen(
                         text = "Finance Planner",
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                }
+
+                IconButton(
+                    onClick = { showThemeSettingsDialog = true },
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(MaterialTheme.colorScheme.surface, CircleShape)
+                        .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), CircleShape)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Settings,
+                        contentDescription = "Theme Settings",
+                        tint = PremiumPrimary,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
@@ -124,20 +143,20 @@ fun DashboardScreen(
                         Text(
                             text = "Your balance",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.5f)
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
                         )
                         Text(
                             text = String.format("₹%,.2f", netDisposable),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                     }
                     Text(
                         text = String.format("Max: ₹%,.2f", points.maxOrNull() ?: 0f),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color.White.copy(alpha = 0.8f),
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
                 }
@@ -175,7 +194,7 @@ fun DashboardScreen(
                                 text = period,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSelected) PremiumPrimary else Color.White.copy(alpha = 0.5f)
+                                color = if (isSelected) PremiumPrimary else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
                             )
                             if (isSelected) {
                                 Spacer(modifier = Modifier.height(2.dp))
@@ -206,7 +225,10 @@ fun DashboardScreen(
                             .weight(1f)
                             .height(140.dp),
                         shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = PremiumSurface)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = CardDefaults.outlinedCardBorder().copy(
+                            brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                        )
                     ) {
                         Column(
                             modifier = Modifier
@@ -235,7 +257,7 @@ fun DashboardScreen(
                                     text = "${viewModel.filteredTransactions.size}",
                                     style = MaterialTheme.typography.headlineMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                             Column {
@@ -243,12 +265,12 @@ fun DashboardScreen(
                                     text = "Total transactions",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = "This month",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color.White.copy(alpha = 0.5f)
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                 )
                             }
                         }
@@ -322,7 +344,10 @@ fun DashboardScreen(
                             .weight(1f)
                             .height(140.dp),
                         shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = PremiumSurface)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = CardDefaults.outlinedCardBorder().copy(
+                            brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                        )
                     ) {
                         Box(
                             modifier = Modifier.fillMaxSize(),
@@ -346,7 +371,10 @@ fun DashboardScreen(
                             .height(140.dp)
                             .clickable { onQuickAddClick() },
                         shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = PremiumSurface)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = CardDefaults.outlinedCardBorder().copy(
+                            brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                        )
                     ) {
                         Column(
                             modifier = Modifier
@@ -358,7 +386,7 @@ fun DashboardScreen(
                             Text(
                                 text = "Log transaction or view breakdown below.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.4f)
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                             )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -369,19 +397,19 @@ fun DashboardScreen(
                                     text = "Send",
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Box(
                                     modifier = Modifier
                                         .size(36.dp)
                                         .clip(CircleShape)
-                                        .background(Color.White.copy(alpha = 0.05f)),
+                                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.Send,
                                         contentDescription = "Quick add transaction",
-                                        tint = Color.White,
+                                        tint = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
@@ -398,12 +426,15 @@ fun DashboardScreen(
                 text = "Distribution Breakdown",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onBackground
             )
         }
 
         item {
-            PremiumCard(backgroundColor = PremiumSurface, borderColor = Color.Transparent) {
+            PremiumCard(
+                backgroundColor = MaterialTheme.colorScheme.surface,
+                borderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+            ) {
                 val living = viewModel.livingExpenses.toFloat()
                 val ent = viewModel.entertainmentExpenses.toFloat()
                 val household = viewModel.householdExpenses.toFloat()
@@ -426,7 +457,7 @@ fun DashboardScreen(
                 text = "Recent Transactions",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onBackground
             )
         }
 
@@ -442,7 +473,7 @@ fun DashboardScreen(
                     Text(
                         text = "No transactions recorded for this month.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.5f)
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
                     )
                 }
             }
@@ -454,6 +485,16 @@ fun DashboardScreen(
                 )
             }
         }
+    }
+
+    if (showThemeSettingsDialog) {
+        ThemeSettingsDialog(
+            currentTheme = viewModel.themeMode.value,
+            onThemeSelected = { mode ->
+                viewModel.updateThemeMode(mode)
+            },
+            onDismiss = { showThemeSettingsDialog = false }
+        )
     }
 }
 
@@ -497,9 +538,12 @@ fun TransactionRow(
         modifier = Modifier
             .fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = PremiumSurface
+            containerColor = MaterialTheme.colorScheme.surface
         ),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(12.dp),
+        border = CardDefaults.outlinedCardBorder().copy(
+            brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+        )
     ) {
         Row(
             modifier = Modifier
@@ -515,14 +559,14 @@ fun TransactionRow(
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 if (!transaction.description.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = transaction.description,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.5f),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -536,7 +580,7 @@ fun TransactionRow(
                         Text(
                             text = formattedDate,
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.4f)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                         )
                     }
                     
@@ -599,4 +643,93 @@ fun TransactionRow(
             }
         }
     }
+}
+
+@Composable
+fun ThemeSettingsDialog(
+    currentTheme: String,
+    onThemeSelected: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = "Choose Theme",
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                val options = listOf(
+                    Triple("LIGHT", "Light Theme", "Bright, high-contrast style"),
+                    Triple("DARK", "Dark Theme", "Sleek, battery-saving dark style"),
+                    Triple("SYSTEM", "System Default", "Adapts automatically to system settings")
+                )
+                options.forEach { (mode, title, desc) ->
+                    val selected = currentTheme == mode
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onThemeSelected(mode) },
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (selected) {
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                            }
+                        ),
+                        border = if (selected) {
+                            CardDefaults.outlinedCardBorder().copy(
+                                brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary)
+                            )
+                        } else {
+                            CardDefaults.outlinedCardBorder().copy(
+                                brush = androidx.compose.ui.graphics.SolidColor(Color.Transparent)
+                            )
+                        }
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = title,
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = desc,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                )
+                            }
+                            RadioButton(
+                                selected = selected,
+                                onClick = { onThemeSelected(mode) },
+                                colors = RadioButtonDefaults.colors(
+                                    selectedColor = MaterialTheme.colorScheme.primary
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Done", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            }
+        }
+    )
 }

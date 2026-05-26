@@ -40,6 +40,14 @@ class ExpenseRepository(context: Context) {
             .apply()
     }
 
+    fun getThemeMode(): String {
+        return prefs.getString("theme_mode", "SYSTEM") ?: "SYSTEM"
+    }
+
+    fun saveThemeMode(mode: String) {
+        prefs.edit().putString("theme_mode", mode).apply()
+    }
+
     private fun serializeTransaction(t: Transaction): String {
         val categoryStr = t.category?.name ?: "null"
         val sourceOrGoalStr = t.sourceOrGoal ?: "null"

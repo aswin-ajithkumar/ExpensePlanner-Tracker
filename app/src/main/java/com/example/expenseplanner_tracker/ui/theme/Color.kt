@@ -19,3 +19,11 @@ val PremiumCardGradStart = Color(0xFF8152FF)
 val PremiumCardGradEnd = Color(0xFF5636D0)
 val PremiumLimitOrange = Color(0xFFFF9F38)
 val PremiumUnselectedTab = Color(0xFF606D8A)
+
+// Premium Light Theme Colors
+val LightBackground = Color(0xFFF8F9FC)
+val LightSurface = Color(0xFFFFFFFF)
+val LightOnBackground = Color(0xFF0F172A)
+val LightOnSurface = Color(0xFF0F172A)
+val LightSurfaceVariant = Color(0xFFF1F5F9)
+val LightOnSurfaceVariant = Color(0xFF475569)

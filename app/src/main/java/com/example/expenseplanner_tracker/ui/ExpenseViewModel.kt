@@ -16,6 +16,7 @@ class ExpenseViewModel(application: Application) : AndroidViewModel(application)
 
     val transactions = mutableStateListOf<Transaction>()
     val budgetSettings = mutableStateOf(BudgetSettings(20.0, 50.0, 30.0))
+    val themeMode = mutableStateOf("SYSTEM")
 
     // Active Month/Year Selection (Defaults to Current Month/Year)
     val selectedMonth = mutableStateOf(Calendar.getInstance().get(Calendar.MONTH))
@@ -29,6 +30,12 @@ class ExpenseViewModel(application: Application) : AndroidViewModel(application)
         transactions.clear()
         transactions.addAll(repository.getTransactions())
         budgetSettings.value = repository.getBudgetSettings()
+        themeMode.value = repository.getThemeMode()
+    }
+
+    fun updateThemeMode(mode: String) {
+        themeMode.value = mode
+        repository.saveThemeMode(mode)
     }
 
     fun addTransaction(

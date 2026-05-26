@@ -23,17 +23,64 @@ import com.example.expenseplanner_tracker.model.TransactionType
 import com.example.expenseplanner_tracker.ui.ExpenseViewModel
 import com.example.expenseplanner_tracker.ui.components.*
 import android.app.DatePickerDialog
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.platform.LocalContext
+import com.example.expenseplanner_tracker.ui.theme.*
+import com.example.expenseplanner_tracker.util.PdfExporter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @SuppressLint("DefaultLocale")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+
     val expenseList = viewModel.filteredTransactions.filter { it.type == TransactionType.EXPENSE }
     val totalExpenses = viewModel.totalExpenses
+
+    val exportPdfLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri ->
+        if (uri != null) {
+            coroutineScope.launch {
+                val success = withContext(Dispatchers.IO) {
+                    PdfExporter.exportMonthlyData(
+                        context = context,
+                        uri = uri,
+                        transactions = viewModel.filteredTransactions,
+                        month = viewModel.selectedMonth.value,
+                        year = viewModel.selectedYear.value,
+                        totalIncome = viewModel.totalIncome,
+                        totalExpenses = totalExpenses,
+                        totalSavings = viewModel.totalSavings,
+                        livingExpenses = viewModel.livingExpenses,
+                        entertainmentExpenses = viewModel.entertainmentExpenses,
+                        householdExpenses = viewModel.householdExpenses,
+                        otherExpenses = viewModel.otherExpenses
+                    )
+                }
+                if (success) {
+                    Toast.makeText(context, "PDF Report exported successfully!", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(context, "Failed to export PDF Report.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
 
     var showAddDialog by remember { mutableStateOf(false) }
 
@@ -45,14 +92,43 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(top = 16.dp, bottom = 80.dp)
         ) {
-            // Month Switcher Header
+            // Month Switcher Header + Export Button
             item {
-                MonthSwitcher(
-                    selectedMonth = viewModel.selectedMonth.value,
-                    selectedYear = viewModel.selectedYear.value,
-                    onPreviousMonth = { viewModel.previousMonth() },
-                    onNextMonth = { viewModel.nextMonth() }
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        MonthSwitcher(
+                            selectedMonth = viewModel.selectedMonth.value,
+                            selectedYear = viewModel.selectedYear.value,
+                            onPreviousMonth = { viewModel.previousMonth() },
+                            onNextMonth = { viewModel.nextMonth() }
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    IconButton(
+                        onClick = {
+                            val monthNames = listOf(
+                                "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+                            )
+                            val monthName = monthNames.getOrElse(viewModel.selectedMonth.value) { "Month" }
+                            val filename = "Expense_Report_${monthName}_${viewModel.selectedYear.value}.pdf"
+                            exportPdfLauncher.launch(filename)
+                        },
+                        modifier = Modifier
+                            .size(40.dp)
+                            .background(MaterialTheme.colorScheme.surface, CircleShape)
+                            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), CircleShape)
+                    ) {
+                        ExportIcon(
+                            modifier = Modifier.size(20.dp),
+                            tint = PremiumPrimary
+                        )
+                    }
+                }
             }
 
             // Summary Card

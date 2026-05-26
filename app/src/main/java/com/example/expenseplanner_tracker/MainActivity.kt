@@ -1,19 +1,22 @@
 package com.example.expenseplanner_tracker
 
 import android.app.DatePickerDialog
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.*
@@ -32,7 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.plus
 import androidx.lifecycle.ViewModelProvider
 import com.example.expenseplanner_tracker.model.ExpenseCategory
 import com.example.expenseplanner_tracker.model.TransactionType
@@ -47,6 +49,7 @@ import java.util.Calendar
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
@@ -54,22 +57,27 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
         setContent {
-            ExpensePlannerTrackerTheme {
+            val themeMode = viewModel.themeMode.value
+            val isDarkTheme = when (themeMode) {
+                "LIGHT" -> false
+                "DARK" -> true
+                else -> isSystemInDarkTheme()
+            }
+            ExpensePlannerTrackerTheme(darkTheme = isDarkTheme) {
                 MainAppScreen(viewModel = viewModel)
             }
         }
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 fun MainAppScreen(viewModel: ExpenseViewModel) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var showQuickAddDialog by remember { mutableStateOf(false) }
 
     Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(PremiumBackground),
+        modifier = Modifier.fillMaxSize(),
         bottomBar = {
             CustomBottomNavigation(
                 selectedTab = selectedTab,
@@ -77,7 +85,7 @@ fun MainAppScreen(viewModel: ExpenseViewModel) {
                 onQuickAddClick = { showQuickAddDialog = true }
             )
         },
-        containerColor = PremiumBackground
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         val screenModifier = Modifier.padding(
             top = innerPadding.calculateTopPadding(),
@@ -124,7 +132,12 @@ fun CustomBottomNavigation(
                 .fillMaxWidth()
                 .height(64.dp)
                 .background(
-                    color = PremiumSurface,
+                    color = MaterialTheme.colorScheme.surface,
+                    shape = RoundedCornerShape(24.dp)
+                )
+                .border(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
                     shape = RoundedCornerShape(24.dp)
                 )
                 .padding(horizontal = 8.dp),
@@ -337,7 +350,7 @@ fun QuickAddTransactionDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(PremiumSurface, RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
                         .padding(4.dp)
                 ) {
                     val tabs = listOf("Expense", "Income", "Saving")
@@ -457,13 +470,13 @@ fun QuickAddTransactionDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column {
-                        Text("Transaction Date", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.5f))
+                        Text("Transaction Date", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault()).format(selectedDate.time),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     TextButton(onClick = { datePickerDialog.show() }) {
@@ -529,7 +542,7 @@ fun QuickAddTransactionDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = Color.White.copy(alpha = 0.6f))
+                Text("Cancel", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             }
         }
     )

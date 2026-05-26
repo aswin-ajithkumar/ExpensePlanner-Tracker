@@ -489,12 +489,12 @@ fun RadialProgressIndicator(
                 text = percentText,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.White.copy(alpha = 0.5f)
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             )
         }
     }
@@ -531,4 +531,49 @@ fun TrendingUpIcon(
         )
     }
 }
+
+@Composable
+fun ExportIcon(
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified
+) {
+    Canvas(modifier = modifier.size(24.dp)) {
+        val strokeWidth = 2.dp.toPx()
+        
+        // Draw the tray (bracket) at the bottom
+        val trayPath = Path().apply {
+            moveTo(size.width * 0.2f, size.height * 0.6f)
+            lineTo(size.width * 0.2f, size.height * 0.8f)
+            lineTo(size.width * 0.8f, size.height * 0.8f)
+            lineTo(size.width * 0.8f, size.height * 0.6f)
+        }
+        drawPath(
+            path = trayPath,
+            color = tint,
+            style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+        )
+        
+        // Draw the arrow down line
+        drawLine(
+            color = tint,
+            start = Offset(size.width * 0.5f, size.height * 0.2f),
+            end = Offset(size.width * 0.5f, size.height * 0.6f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round
+        )
+        
+        // Draw arrow head
+        val arrowHead = Path().apply {
+            moveTo(size.width * 0.35f, size.height * 0.45f)
+            lineTo(size.width * 0.5f, size.height * 0.6f)
+            lineTo(size.width * 0.65f, size.height * 0.45f)
+        }
+        drawPath(
+            path = arrowHead,
+            color = tint,
+            style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+        )
+    }
+}
+
 
