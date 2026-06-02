@@ -24,6 +24,7 @@ import android.app.DatePickerDialog
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.example.expenseplanner_tracker.R
+import com.example.expenseplanner_tracker.util.LocalActivity
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -130,11 +131,11 @@ fun IncomeScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
             var source by remember { mutableStateOf("") }
             var showError by remember { mutableStateOf(false) }
 
-            val context = LocalContext.current
+            val activity = LocalActivity.current
             var selectedDate by remember { mutableStateOf(Calendar.getInstance()) }
             val datePickerDialog = remember {
                 DatePickerDialog(
-                    context,
+                    activity,
                     { _, year, month, dayOfMonth ->
                         selectedDate = Calendar.getInstance().apply {
                             set(Calendar.YEAR, year)

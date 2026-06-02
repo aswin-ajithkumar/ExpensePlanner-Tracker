@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.platform.LocalContext
 import com.example.expenseplanner_tracker.ui.theme.*
 import com.example.expenseplanner_tracker.util.PdfExporter
+import com.example.expenseplanner_tracker.util.LocalActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -47,6 +48,7 @@ import java.util.Locale
 @Composable
 fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val activity = LocalActivity.current
     val coroutineScope = rememberCoroutineScope()
 
     val expenseList = viewModel.filteredTransactions.filter { it.type == TransactionType.EXPENSE }
@@ -245,7 +247,7 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
             var selectedDate by remember { mutableStateOf(Calendar.getInstance()) }
             val datePickerDialog = remember {
                 DatePickerDialog(
-                    context,
+                    activity,
                     { _, year, month, dayOfMonth ->
                         selectedDate = Calendar.getInstance().apply {
                             set(Calendar.YEAR, year)

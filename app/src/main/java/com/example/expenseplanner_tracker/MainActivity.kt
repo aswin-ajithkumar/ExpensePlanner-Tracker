@@ -1,5 +1,6 @@
 package com.example.expenseplanner_tracker
 
+import android.app.Activity
 import android.app.DatePickerDialog
 import android.os.Build
 import android.os.Bundle
@@ -47,10 +48,12 @@ import com.example.expenseplanner_tracker.ui.screens.DashboardScreen
 import com.example.expenseplanner_tracker.ui.screens.ExpenseScreen
 import com.example.expenseplanner_tracker.ui.screens.IncomeScreen
 import com.example.expenseplanner_tracker.ui.screens.SavingsScreen
+import com.example.expenseplanner_tracker.util.LocalActivity
 import com.example.expenseplanner_tracker.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+
 
 class MainActivity : ComponentActivity() {
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -71,6 +74,7 @@ class MainActivity : ComponentActivity() {
             
             CompositionLocalProvider(
                 LocalContext provides localizedContext,
+                LocalActivity provides this@MainActivity,
                 LocalActivityResultRegistryOwner provides this@MainActivity,
                 LocalOnBackPressedDispatcherOwner provides this@MainActivity
             ) {
@@ -337,11 +341,11 @@ fun QuickAddTransactionDialog(
     var savingsGoal by remember { mutableStateOf("") }
     
     // Shared Date
-    val context = LocalContext.current
+    val activity = LocalActivity.current
     var selectedDate by remember { mutableStateOf(Calendar.getInstance()) }
     val datePickerDialog = remember {
         DatePickerDialog(
-            context,
+            activity,
             { _, year, month, dayOfMonth ->
                 selectedDate = Calendar.getInstance().apply {
                     set(Calendar.YEAR, year)
