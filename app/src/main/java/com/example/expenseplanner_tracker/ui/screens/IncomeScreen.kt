@@ -22,6 +22,8 @@ import com.example.expenseplanner_tracker.ui.components.PremiumCard
 import com.example.expenseplanner_tracker.ui.components.MonthSwitcher
 import android.app.DatePickerDialog
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.example.expenseplanner_tracker.R
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -53,52 +55,52 @@ fun IncomeScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                 )
             }
 
-            // Summary Card
-            item {
-                PremiumCard(
-                    backgroundColor = IncomeGreen.copy(alpha = 0.1f),
-                    borderColor = IncomeGreen.copy(alpha = 0.3f)
-                ) {
-                    Text(
-                        text = "TOTAL RECORDED INCOME",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = IncomeGreen
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = String.format("₹%.2f", totalIncome),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = IncomeGreen
-                    )
-                }
-            }
-
-            // Incomes Header
-            item {
+        // Summary Card
+        item {
+            PremiumCard(
+                backgroundColor = IncomeGreen.copy(alpha = 0.1f),
+                borderColor = IncomeGreen.copy(alpha = 0.3f)
+            ) {
                 Text(
-                    text = "Income Streams",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    text = stringResource(R.string.total_recorded_income),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = IncomeGreen
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = String.format("₹%.2f", totalIncome),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = IncomeGreen
                 )
             }
+        }
 
-            if (incomeList.isEmpty()) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 40.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "No income recorded. Tap the + button to add one!",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                        )
-                    }
+        // Incomes Header
+        item {
+            Text(
+                text = stringResource(R.string.income_streams),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        if (incomeList.isEmpty()) {
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 40.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.no_income_recorded),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    )
                 }
+            }
             } else {
                 items(incomeList, key = { it.id }) { tx ->
                     TransactionRow(
@@ -118,7 +120,7 @@ fun IncomeScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
             containerColor = IncomeGreen,
             contentColor = MaterialTheme.colorScheme.onPrimary
         ) {
-            Icon(Icons.Default.Add, contentDescription = "Add Income")
+            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_income_source))
         }
 
         // Add Income Dialog
@@ -148,7 +150,7 @@ fun IncomeScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
 
             AlertDialog(
                 onDismissRequest = { showAddDialog = false },
-                title = { Text("Add Income Source", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.add_income_source), fontWeight = FontWeight.Bold) },
                 text = {
                     Column(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -157,20 +159,20 @@ fun IncomeScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                         OutlinedTextField(
                             value = title,
                             onValueChange = { title = it },
-                            label = { Text("Title (e.g. Monthly Salary)") },
+                            label = { Text(stringResource(R.string.title_placeholder_income)) },
                             modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(
                             value = amountStr,
                             onValueChange = { amountStr = it },
-                            label = { Text("Amount (₹)") },
+                            label = { Text(stringResource(R.string.amount_label)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(
                             value = source,
                             onValueChange = { source = it },
-                            label = { Text("Source Category (e.g. Job, Freelance)") },
+                            label = { Text(stringResource(R.string.source_category_placeholder)) },
                             modifier = Modifier.fillMaxWidth()
                         )
 
@@ -184,7 +186,7 @@ fun IncomeScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column {
-                                Text("Transaction Date", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                                Text(stringResource(R.string.transaction_date), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault()).format(selectedDate.time),
@@ -193,13 +195,13 @@ fun IncomeScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                                 )
                             }
                             TextButton(onClick = { datePickerDialog.show() }) {
-                                Text("Select Date")
+                                Text(stringResource(R.string.select_date))
                             }
                         }
 
                         if (showError) {
                             Text(
-                                text = "Please enter a valid title, amount, and source.",
+                                text = stringResource(R.string.err_valid_title_amount_source),
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -225,12 +227,12 @@ fun IncomeScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = IncomeGreen)
                     ) {
-                        Text("Add")
+                        Text(stringResource(R.string.add))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showAddDialog = false }) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.cancel))
                     }
                 }
             )

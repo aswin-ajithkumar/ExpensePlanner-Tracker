@@ -8,11 +8,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
+import androidx.compose.ui.res.stringResource
+import com.example.expenseplanner_tracker.R
+import com.example.expenseplanner_tracker.model.displayNameRes
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,7 +102,7 @@ fun DashboardScreen(
                     WavyLogo(color = PremiumPrimary)
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Finance Planner",
+                        text = stringResource(R.string.title_finance_planner),
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
@@ -141,7 +146,7 @@ fun DashboardScreen(
                 ) {
                     Column {
                         Text(
-                            text = "Your balance",
+                            text = stringResource(R.string.your_balance),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
                         )
@@ -153,7 +158,7 @@ fun DashboardScreen(
                         )
                     }
                     Text(
-                        text = String.format("Max: ₹%,.2f", points.maxOrNull() ?: 0f),
+                        text = stringResource(R.string.balance_max, String.format("₹%,.2f", points.maxOrNull() ?: 0f)),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
@@ -262,13 +267,13 @@ fun DashboardScreen(
                             }
                             Column {
                                 Text(
-                                    text = "Total transactions",
+                                    text = stringResource(R.string.total_transactions),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "This month",
+                                    text = stringResource(R.string.this_month),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                 )
@@ -306,7 +311,7 @@ fun DashboardScreen(
                             }
                             Column {
                                 Text(
-                                    text = "Active balance",
+                                    text = stringResource(R.string.active_balance),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = Color.White.copy(alpha = 0.6f)
                                 )
@@ -358,7 +363,7 @@ fun DashboardScreen(
                                 progress = limitPercent,
                                 color = PremiumLimitOrange,
                                 trackColor = Color(0xFF1E2436),
-                                label = "Limit",
+                                label = stringResource(R.string.limit),
                                 percentText = String.format("%.0f%%", limitPercent * 100)
                             )
                         }
@@ -384,7 +389,7 @@ fun DashboardScreen(
                         ) {
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "Log transaction or view breakdown below.",
+                                text = stringResource(R.string.send_desc),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                             )
@@ -394,7 +399,7 @@ fun DashboardScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Send",
+                                    text = stringResource(R.string.send),
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -423,7 +428,7 @@ fun DashboardScreen(
         // Donut Breakdown chart
         item {
             Text(
-                text = "Distribution Breakdown",
+                text = stringResource(R.string.distribution_breakdown),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
@@ -444,7 +449,13 @@ fun DashboardScreen(
                 DonutChart(
                     values = listOf(sav, living, ent, household, others),
                     colors = listOf(IncomeGreen, LivingBlue, EntertainmentPurple, HouseholdPink, OthersTeal),
-                    labels = listOf("Savings", "Living Expenses", "Entertainment", "Household Expenses", "Others"),
+                    labels = listOf(
+                        stringResource(R.string.cat_savings),
+                        stringResource(R.string.cat_living),
+                        stringResource(R.string.cat_entertainment),
+                        stringResource(R.string.cat_household),
+                        stringResource(R.string.cat_others)
+                    ),
                     centerLabel = "Total Tracked",
                     centerValue = String.format("₹%.2f", sav + living + ent + household + others)
                 )
@@ -454,7 +465,7 @@ fun DashboardScreen(
         // Recent activity list
         item {
             Text(
-                text = "Recent Transactions",
+                text = stringResource(R.string.recent_transactions),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
@@ -471,7 +482,7 @@ fun DashboardScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "No transactions recorded for this month.",
+                        text = stringResource(R.string.no_transactions_month),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
                     )
@@ -488,10 +499,14 @@ fun DashboardScreen(
     }
 
     if (showThemeSettingsDialog) {
-        ThemeSettingsDialog(
+        SettingsDialog(
             currentTheme = viewModel.themeMode.value,
             onThemeSelected = { mode ->
                 viewModel.updateThemeMode(mode)
+            },
+            currentLanguage = viewModel.languageCode.value,
+            onLanguageSelected = { code ->
+                viewModel.updateLanguageCode(code)
             },
             onDismiss = { showThemeSettingsDialog = false }
         )
@@ -585,9 +600,9 @@ fun TransactionRow(
                     }
                     
                     val badgeText = when (transaction.type) {
-                        TransactionType.INCOME -> transaction.sourceOrGoal ?: "Income"
-                        TransactionType.EXPENSE -> transaction.category?.displayName ?: "Expense"
-                        TransactionType.SAVING -> "Manual Saving"
+                        TransactionType.INCOME -> transaction.sourceOrGoal ?: stringResource(R.string.income)
+                        TransactionType.EXPENSE -> transaction.category?.displayNameRes?.let { stringResource(it) } ?: stringResource(R.string.expense)
+                        TransactionType.SAVING -> stringResource(R.string.manual_saving)
                     }
                     val badgeColor = when (transaction.type) {
                         TransactionType.INCOME -> IncomeGreen
@@ -646,16 +661,18 @@ fun TransactionRow(
 }
 
 @Composable
-fun ThemeSettingsDialog(
+fun SettingsDialog(
     currentTheme: String,
     onThemeSelected: (String) -> Unit,
+    currentLanguage: String,
+    onLanguageSelected: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Choose Theme",
+                text = stringResource(R.string.settings),
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
@@ -663,15 +680,26 @@ fun ThemeSettingsDialog(
         },
         text = {
             Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
             ) {
-                val options = listOf(
-                    Triple("LIGHT", "Light Theme", "Bright, high-contrast style"),
-                    Triple("DARK", "Dark Theme", "Sleek, battery-saving dark style"),
-                    Triple("SYSTEM", "System Default", "Adapts automatically to system settings")
+                // Section: Theme Settings
+                Text(
+                    text = stringResource(R.string.choose_theme),
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary
                 )
-                options.forEach { (mode, title, desc) ->
+                
+                val themeOptions = listOf(
+                    Triple("LIGHT", stringResource(R.string.light_theme), stringResource(R.string.light_theme_desc)),
+                    Triple("DARK", stringResource(R.string.dark_theme), stringResource(R.string.dark_theme_desc)),
+                    Triple("SYSTEM", stringResource(R.string.system_default), stringResource(R.string.system_default_desc))
+                )
+                
+                themeOptions.forEach { (mode, title, desc) ->
                     val selected = currentTheme == mode
                     Card(
                         modifier = Modifier
@@ -724,11 +752,82 @@ fun ThemeSettingsDialog(
                         }
                     }
                 }
+                
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
+                
+                // Section: Language Settings
+                Text(
+                    text = stringResource(R.string.choose_language),
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                
+                val langOptions = listOf(
+                    Triple("en", stringResource(R.string.lang_english), "English language settings"),
+                    Triple("es", stringResource(R.string.lang_spanish), "Configuración de idioma español"),
+                    Triple("hi", stringResource(R.string.lang_hindi), "हिंदी भाषा सेटिंग्स"),
+                    Triple("SYSTEM", stringResource(R.string.system_default), stringResource(R.string.system_default_desc))
+                )
+                
+                langOptions.forEach { (code, title, desc) ->
+                    val selected = currentLanguage == code
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onLanguageSelected(code) },
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (selected) {
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                            }
+                        ),
+                        border = if (selected) {
+                            CardDefaults.outlinedCardBorder().copy(
+                                brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary)
+                            )
+                        } else {
+                            CardDefaults.outlinedCardBorder().copy(
+                                brush = androidx.compose.ui.graphics.SolidColor(Color.Transparent)
+                            )
+                        }
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = title,
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = desc,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                )
+                            }
+                            RadioButton(
+                                selected = selected,
+                                onClick = { onLanguageSelected(code) },
+                                colors = RadioButtonDefaults.colors(
+                                    selectedColor = MaterialTheme.colorScheme.primary
+                                )
+                            )
+                        }
+                    }
+                }
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Done", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.done), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }
         }
     )

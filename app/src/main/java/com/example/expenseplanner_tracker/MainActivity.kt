@@ -4,6 +4,8 @@ import android.app.DatePickerDialog
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.RequiresApi
@@ -31,6 +33,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -38,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModelProvider
 import com.example.expenseplanner_tracker.model.ExpenseCategory
 import com.example.expenseplanner_tracker.model.TransactionType
+import com.example.expenseplanner_tracker.model.displayNameRes
 import com.example.expenseplanner_tracker.ui.ExpenseViewModel
 import com.example.expenseplanner_tracker.ui.screens.DashboardScreen
 import com.example.expenseplanner_tracker.ui.screens.ExpenseScreen
@@ -58,13 +62,26 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val themeMode = viewModel.themeMode.value
-            val isDarkTheme = when (themeMode) {
-                "LIGHT" -> false
-                "DARK" -> true
-                else -> isSystemInDarkTheme()
+            val languageCode = viewModel.languageCode.value
+            
+            val context = LocalContext.current
+            val localizedContext = remember(languageCode) {
+                com.example.expenseplanner_tracker.util.LocaleHelper.wrap(context, languageCode)
             }
-            ExpensePlannerTrackerTheme(darkTheme = isDarkTheme) {
-                MainAppScreen(viewModel = viewModel)
+            
+            CompositionLocalProvider(
+                LocalContext provides localizedContext,
+                LocalActivityResultRegistryOwner provides this@MainActivity,
+                LocalOnBackPressedDispatcherOwner provides this@MainActivity
+            ) {
+                val isDarkTheme = when (themeMode) {
+                    "LIGHT" -> false
+                    "DARK" -> true
+                    else -> isSystemInDarkTheme()
+                }
+                ExpensePlannerTrackerTheme(darkTheme = isDarkTheme) {
+                    MainAppScreen(viewModel = viewModel)
+                }
             }
         }
     }
@@ -147,7 +164,7 @@ fun CustomBottomNavigation(
             // Home / Dashboard Tab
             BottomTabItem(
                 selected = selectedTab == 0,
-                icon = { tint -> Icon(Icons.Default.Home, contentDescription = "Home", tint = tint, modifier = Modifier.size(24.dp)) },
+                icon = { tint -> Icon(Icons.Default.Home, contentDescription = stringResource(R.string.dashboard), tint = tint, modifier = Modifier.size(24.dp)) },
                 onClick = { onTabSelected(0) },
                 modifier = Modifier.weight(1f)
             )
@@ -344,7 +361,7 @@ fun QuickAddTransactionDialog(
         onDismissRequest = onDismiss,
         title = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text("Quick Add", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                Text(stringResource(R.string.quick_add), fontWeight = FontWeight.Bold, fontSize = 20.sp)
                 Spacer(modifier = Modifier.height(12.dp))
                 // Tab Selection Row
                 Row(
@@ -353,7 +370,11 @@ fun QuickAddTransactionDialog(
                         .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
                         .padding(4.dp)
                 ) {
-                    val tabs = listOf("Expense", "Income", "Saving")
+                    val tabs = listOf(
+                        stringResource(R.string.expense),
+                        stringResource(R.string.income),
+                        stringResource(R.string.saving)
+                    )
                     tabs.forEachIndexed { index, label ->
                         val active = dialogTab == index
                         Box(
@@ -384,13 +405,13 @@ fun QuickAddTransactionDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Title (e.g. Weekly Grocery)") },
+                    label = { Text(stringResource(R.string.title_placeholder_expense)) },
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = amountStr,
                     onValueChange = { amountStr = it },
-                    label = { Text("Amount (₹)") },
+                    label = { Text(stringResource(R.string.amount_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -401,10 +422,10 @@ fun QuickAddTransactionDialog(
                         // Category Dropdown
                         Box(modifier = Modifier.fillMaxWidth()) {
                             OutlinedTextField(
-                                value = selectedCategory.displayName,
+                                value = stringResource(selectedCategory.displayNameRes),
                                 onValueChange = {},
                                 readOnly = true,
-                                label = { Text("Category") },
+                                label = { Text(stringResource(R.string.category)) },
                                 trailingIcon = {
                                     Icon(
                                         imageVector = Icons.Default.ArrowDropDown,
@@ -423,9 +444,9 @@ fun QuickAddTransactionDialog(
                                 onDismissRequest = { categoryDropdownExpanded = false },
                                 modifier = Modifier.fillMaxWidth(0.6f)
                             ) {
-                                ExpenseCategory.values().forEach { category ->
+                                ExpenseCategory.entries.forEach { category ->
                                     DropdownMenuItem(
-                                        text = { Text(category.displayName) },
+                                        text = { Text(stringResource(category.displayNameRes)) },
                                         onClick = {
                                             selectedCategory = category
                                             categoryDropdownExpanded = false
@@ -438,7 +459,7 @@ fun QuickAddTransactionDialog(
                         OutlinedTextField(
                             value = description,
                             onValueChange = { description = it },
-                            label = { Text("Description (Optional)") },
+                            label = { Text(stringResource(R.string.description_optional)) },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -446,7 +467,7 @@ fun QuickAddTransactionDialog(
                         OutlinedTextField(
                             value = incomeSource,
                             onValueChange = { incomeSource = it },
-                            label = { Text("Source (e.g. Salary, Freelance)") },
+                            label = { Text(stringResource(R.string.source_placeholder)) },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -454,7 +475,7 @@ fun QuickAddTransactionDialog(
                         OutlinedTextField(
                             value = savingsGoal,
                             onValueChange = { savingsGoal = it },
-                            label = { Text("Goal Name (e.g. Emergency Fund)") },
+                            label = { Text(stringResource(R.string.goal_name_label)) },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -470,7 +491,7 @@ fun QuickAddTransactionDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column {
-                        Text("Transaction Date", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                        Text(stringResource(R.string.transaction_date), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault()).format(selectedDate.time),
@@ -480,13 +501,13 @@ fun QuickAddTransactionDialog(
                         )
                     }
                     TextButton(onClick = { datePickerDialog.show() }) {
-                        Text("Select Date", color = PremiumPrimary)
+                        Text(stringResource(R.string.select_date), color = PremiumPrimary)
                     }
                 }
 
                 if (showError) {
                     Text(
-                        text = "Please enter valid title, amount, and required details.",
+                        text = stringResource(R.string.err_valid_quick_add),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -537,12 +558,12 @@ fun QuickAddTransactionDialog(
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = PremiumPrimary)
             ) {
-                Text("Add")
+                Text(stringResource(R.string.add))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                Text(stringResource(R.string.cancel), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             }
         }
     )

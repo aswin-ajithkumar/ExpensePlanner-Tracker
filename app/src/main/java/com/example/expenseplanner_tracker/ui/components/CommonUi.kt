@@ -12,7 +12,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -54,44 +53,12 @@ fun PremiumCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(elevation = 6.dp, shape = RoundedCornerShape(16.dp), clip = false)
+//            .shadow(elevation = 6.dp, shape = RoundedCornerShape(16.dp), clip = false)
             .background(color = backgroundColor, shape = RoundedCornerShape(16.dp))
             .border(width = 1.dp, color = borderColor, shape = RoundedCornerShape(16.dp))
             .padding(16.dp),
         content = content
     )
-}
-
-@Composable
-fun GradientProgressBar(
-    progress: Float, // 0.0 to 1.0
-    gradient: Brush,
-    modifier: Modifier = Modifier,
-    backgroundColor: Color = Color(0xFFE2E8F0),
-    height: Dp = 8.dp
-) {
-    val clampedProgress = progress.coerceIn(0f, 1f)
-    val animatedProgress by animateFloatAsState(
-        targetValue = clampedProgress,
-        animationSpec = tween(durationMillis = 800),
-        label = "progressBar"
-    )
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(height)
-            .clip(RoundedCornerShape(height / 2))
-            .background(backgroundColor)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxHeight()
-                .fillMaxWidth(animatedProgress)
-                .clip(RoundedCornerShape(height / 2))
-                .background(gradient)
-        )
-    }
 }
 
 @Composable

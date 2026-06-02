@@ -3,17 +3,17 @@ package com.example.expenseplanner_tracker.util
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
-import android.os.Build
 import androidx.annotation.RequiresApi
+import com.example.expenseplanner_tracker.R
 import com.example.expenseplanner_tracker.model.ExpenseCategory
 import com.example.expenseplanner_tracker.model.Transaction
 import com.example.expenseplanner_tracker.model.TransactionType
+import com.example.expenseplanner_tracker.model.displayNameRes
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -27,7 +27,6 @@ object PdfExporter {
     private const val BOTTOM_LIMIT = 780f
 
     @SuppressLint("DefaultLocale")
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     fun exportMonthlyData(
         context: Context,
         uri: Uri,
@@ -42,19 +41,20 @@ object PdfExporter {
         householdExpenses: Double,
         otherExpenses: Double
     ): Boolean {
-        var outputStream = java.io.OutputStream.nullOutputStream()
+        var outputStream: java.io.OutputStream? = null
         val document = PdfDocument()
 
         try {
             val contentResolver = context.contentResolver
             val pfd = contentResolver.openFileDescriptor(uri, "w") ?: return false
-            outputStream = java.io.FileOutputStream(pfd.fileDescriptor)
+            val fos = java.io.FileOutputStream(pfd.fileDescriptor)
+            outputStream = fos
 
-            val monthNames = listOf(
-                "January", "February", "March", "April", "May", "June",
-                "July", "August", "September", "October", "November", "December"
-            )
-            val monthStr = "${monthNames.getOrElse(month) { "" }} $year"
+            val monthCalendar = java.util.Calendar.getInstance().apply {
+                set(java.util.Calendar.MONTH, month)
+            }
+            val monthStrLong = monthCalendar.getDisplayName(java.util.Calendar.MONTH, java.util.Calendar.LONG, Locale.getDefault()) ?: ""
+            val monthStr = "$monthStrLong $year"
 
             // Setup paints
             val titlePaint = Paint().apply {
@@ -129,12 +129,12 @@ object PdfExporter {
             val bannerRect = RectF(MARGIN, currentY, PAGE_WIDTH - MARGIN, currentY + 50f)
             canvas.drawRoundRect(bannerRect, 8f, 8f, fillPaint)
 
-            canvas.drawText("MONTHLY FINANCIAL REPORT", MARGIN + 15f, currentY + 30f, titlePaint)
+            canvas.drawText(context.getString(R.string.monthly_financial_report), MARGIN + 15f, currentY + 30f, titlePaint)
 
             currentY += 65f
 
             // Draw Document Info Metadata
-            canvas.drawText("REPORT PERIOD", MARGIN, currentY, headerLabelPaint)
+            canvas.drawText(context.getString(R.string.report_period), MARGIN, currentY, headerLabelPaint)
             //canvas.drawText("GENERATED ON", PAGE_WIDTH - MARGIN - 120f, currentY, headerLabelPaint)
 
             currentY += 14f
@@ -160,7 +160,7 @@ object PdfExporter {
                 y = currentY,
                 width = cardW,
                 height = cardH,
-                title = "Total Income",
+                title = context.getString(R.string.pdf_total_income),
                 value = String.format("₹%,.2f", totalIncome),
                 bgColor = "#E6F4EA", // Light Green
                 textColor = "#137333", // Dark Green
@@ -176,7 +176,7 @@ object PdfExporter {
                 y = currentY,
                 width = cardW,
                 height = cardH,
-                title = "Total Expenses",
+                title = context.getString(R.string.pdf_total_expenses),
                 value = String.format("₹%,.2f", totalExpenses),
                 bgColor = "#FCE8E6", // Light Red
                 textColor = "#C5221F", // Dark Red
@@ -194,7 +194,7 @@ object PdfExporter {
                 y = currentY,
                 width = cardW,
                 height = cardH,
-                title = "Total Savings",
+                title = context.getString(R.string.pdf_total_savings),
                 value = String.format("₹%,.2f", totalSavings),
                 bgColor = "#FEF7E0", // Light Orange
                 textColor = "#B06000", // Dark Orange
@@ -213,7 +213,7 @@ object PdfExporter {
                 y = currentY,
                 width = cardW,
                 height = cardH,
-                title = "Net Balance",
+                title = context.getString(R.string.pdf_net_balance),
                 value = String.format("₹%,.2f", netBalance),
                 bgColor = netBg,
                 textColor = netText,
@@ -230,29 +230,29 @@ object PdfExporter {
             currentY += 15f
 
             // --- CATEGORY BREAKDOWN TABLE ---
-            canvas.drawText("CATEGORY BREAKDOWN", MARGIN, currentY, subtitlePaint)
+            canvas.drawText(context.getString(R.string.pdf_category_breakdown), MARGIN, currentY, subtitlePaint)
             currentY += 15f
 
             // Draw Category Table Header
             fillPaint.color = "#F3F4F6".toColorInt()
             canvas.drawRect(MARGIN, currentY, PAGE_WIDTH - MARGIN, currentY + 18f, fillPaint)
 
-            canvas.drawText("Category", MARGIN + 10f, currentY + 12f, tableHeaderPaint)
-            canvas.drawText("Spent Amount", MARGIN + 250f, currentY + 12f, tableHeaderPaint)
-            canvas.drawText("% of Total Expenses", PAGE_WIDTH - MARGIN - 120f, currentY + 12f, tableHeaderPaint)
+            canvas.drawText(context.getString(R.string.classification_group), MARGIN + 10f, currentY + 12f, tableHeaderPaint)
+            canvas.drawText(context.getString(R.string.pdf_spent_amount), MARGIN + 250f, currentY + 12f, tableHeaderPaint)
+            canvas.drawText(context.getString(R.string.pdf_percent_of_total), PAGE_WIDTH - MARGIN - 120f, currentY + 12f, tableHeaderPaint)
 
             currentY += 18f
 
             val categoryData = listOf(
-                Pair(ExpenseCategory.LIVING_EXPENSES.displayName, livingExpenses),
-                Pair(ExpenseCategory.ENTERTAINMENT.displayName, entertainmentExpenses),
-                Pair(ExpenseCategory.HOUSEHOLD_EXPENSES.displayName, householdExpenses),
-                Pair(ExpenseCategory.SAVINGS.displayName, totalSavings),
-                Pair(ExpenseCategory.OTHERS.displayName, otherExpenses)
+                Pair(context.getString(ExpenseCategory.LIVING_EXPENSES.displayNameRes), livingExpenses),
+                Pair(context.getString(ExpenseCategory.ENTERTAINMENT.displayNameRes), entertainmentExpenses),
+                Pair(context.getString(ExpenseCategory.HOUSEHOLD_EXPENSES.displayNameRes), householdExpenses),
+                Pair(context.getString(ExpenseCategory.SAVINGS.displayNameRes), totalSavings),
+                Pair(context.getString(ExpenseCategory.OTHERS.displayNameRes), otherExpenses)
             ).filter { it.second > 0 }
 
             if (categoryData.isEmpty()) {
-                canvas.drawText("No tracked transactions found for this period.", MARGIN + 10f, currentY + 15f, textPaint)
+                canvas.drawText(context.getString(R.string.pdf_no_transactions), MARGIN + 10f, currentY + 15f, textPaint)
                 currentY += 25f
             } else {
                 val totalForPercent = totalExpenses.coerceAtLeast(1.0)
@@ -275,7 +275,7 @@ object PdfExporter {
             currentY += 15f
 
             // --- TRANSACTION DETAILS TABLE ---
-            canvas.drawText("TRANSACTION DETAILS", MARGIN, currentY, subtitlePaint)
+            canvas.drawText(context.getString(R.string.pdf_transaction_details), MARGIN, currentY, subtitlePaint)
             currentY += 15f
 
             // Define Table columns
@@ -289,13 +289,13 @@ object PdfExporter {
             fun drawTableHeader(c: Canvas, y: Float) {
                 fillPaint.color = "#F3F4F6".toColorInt()
                 c.drawRect(MARGIN, y, PAGE_WIDTH - MARGIN, y + 18f, fillPaint)
-                c.drawText("Date", colDateX + 5f, y + 12f, tableHeaderPaint)
-                c.drawText("Title", colTitleX, y + 12f, tableHeaderPaint)
-                c.drawText("Type", colTypeX, y + 12f, tableHeaderPaint)
-                c.drawText("Category / Detail", colCatX, y + 12f, tableHeaderPaint)
+                c.drawText(context.getString(R.string.pdf_col_date), colDateX + 5f, y + 12f, tableHeaderPaint)
+                c.drawText(context.getString(R.string.pdf_col_title), colTitleX, y + 12f, tableHeaderPaint)
+                c.drawText(context.getString(R.string.pdf_col_type), colTypeX, y + 12f, tableHeaderPaint)
+                c.drawText(context.getString(R.string.pdf_col_category_detail), colCatX, y + 12f, tableHeaderPaint)
                 
                 val amtPaint = Paint(tableHeaderPaint).apply { textAlign = Paint.Align.RIGHT }
-                c.drawText("Amount", colAmtX - 5f, y + 12f, amtPaint)
+                c.drawText(context.getString(R.string.pdf_col_amount), colAmtX - 5f, y + 12f, amtPaint)
             }
 
             drawTableHeader(canvas, currentY)
@@ -307,7 +307,7 @@ object PdfExporter {
                 // Check if we need to paginate
                 if (currentY + 20f > BOTTOM_LIMIT) {
                     // Draw Footer on current page
-                    drawFooter(canvas, pageNumber)
+                    drawFooter(canvas, context, pageNumber)
                     document.finishPage(page)
 
                     // Start new page
@@ -318,7 +318,8 @@ object PdfExporter {
 
                     currentY = 50f
                     // Draw mini header for page continuation
-                    canvas.drawText("TRANSACTION DETAILS (CONTINUED) - $monthStr", MARGIN, currentY, subtitlePaint)
+                    val detailsCont = "${context.getString(R.string.pdf_transaction_details)}..."
+                    canvas.drawText(detailsCont, MARGIN, currentY, subtitlePaint)
                     currentY += 15f
 
                     drawTableHeader(canvas, currentY)
@@ -344,13 +345,13 @@ object PdfExporter {
                 canvas.drawText(titleText, colTitleX, currentY + 12f, textPaint)
 
                 // Type details
-                canvas.drawText(tx.type.name, colTypeX, currentY + 12f, textPaint)
+                canvas.drawText(context.getString(tx.type.displayNameRes), colTypeX, currentY + 12f, textPaint)
 
                 // Category or Source/Goal details
                 val detailText = when (tx.type) {
-                    TransactionType.INCOME -> tx.sourceOrGoal ?: "Income"
-                    TransactionType.EXPENSE -> tx.category?.displayName ?: "Expense"
-                    TransactionType.SAVING -> tx.sourceOrGoal ?: "Savings Goal"
+                    TransactionType.INCOME -> tx.sourceOrGoal ?: context.getString(R.string.income)
+                    TransactionType.EXPENSE -> tx.category?.let { context.getString(it.displayNameRes) } ?: context.getString(R.string.expense)
+                    TransactionType.SAVING -> tx.sourceOrGoal ?: context.getString(R.string.saving)
                 }
                 var catText = detailText
                 val catWidth = colAmtX - colCatX - 90f
@@ -383,11 +384,13 @@ object PdfExporter {
             }
 
             // Draw footer on final page
-            drawFooter(canvas, pageNumber)
+            drawFooter(canvas, context, pageNumber)
             document.finishPage(page)
 
             // Write PDF
-            document.writeTo(outputStream)
+            if (outputStream != null) {
+                document.writeTo(outputStream)
+            }
             return true
 
         } catch (e: Exception) {
@@ -395,7 +398,7 @@ object PdfExporter {
             return false
         } finally {
             try {
-                outputStream.close()
+                outputStream?.close()
             } catch (e: Exception) {
                 // ignore
             }
@@ -444,7 +447,7 @@ object PdfExporter {
         canvas.drawText(value, x + 10f, y + 36f, valColorPaint)
     }
 
-    private fun drawFooter(canvas: Canvas, pageNumber: Int) {
+    private fun drawFooter(canvas: Canvas, context: Context, pageNumber: Int) {
         val footerPaint = Paint().apply {
             color = "#9CA3AF".toColorInt()
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
@@ -459,9 +462,9 @@ object PdfExporter {
         }
 
         canvas.drawLine(MARGIN, 800f, PAGE_WIDTH - MARGIN, 800f, footerLinePaint)
-        canvas.drawText("Expense Planner Tracker - Monthly Report", MARGIN, 815f, footerPaint)
+        canvas.drawText(context.getString(R.string.pdf_footer_text), MARGIN, 815f, footerPaint)
         
-        val pageText = "Page $pageNumber"
+        val pageText = "${context.getString(R.string.pdf_page)} $pageNumber"
         val textWidth = footerPaint.measureText(pageText)
         canvas.drawText(pageText, PAGE_WIDTH - MARGIN - textWidth, 815f, footerPaint)
     }

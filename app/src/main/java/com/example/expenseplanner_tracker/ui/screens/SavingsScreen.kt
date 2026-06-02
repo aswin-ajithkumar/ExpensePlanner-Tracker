@@ -13,6 +13,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.example.expenseplanner_tracker.R
 import com.example.expenseplanner_tracker.model.TransactionType
 import com.example.expenseplanner_tracker.ui.ExpenseViewModel
 import com.example.expenseplanner_tracker.ui.components.AccentOrange
@@ -63,7 +65,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                 borderColor = IncomeGreen.copy(alpha = 0.3f)
             ) {
                 Text(
-                    text = "TOTAL SAVED AMOUNT (ACTUAL)",
+                    text = stringResource(R.string.total_saved_amount_actual),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = IncomeGreen
@@ -77,7 +79,11 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = String.format("Includes ₹%.2f from manual savings and ₹%.2f from expense categories.", viewModel.totalManualSavings, viewModel.expenseSavings),
+                    text = stringResource(
+                        id = R.string.savings_info,
+                        String.format("₹%.2f", viewModel.totalManualSavings),
+                        String.format("₹%.2f", viewModel.expenseSavings)
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                 )
@@ -87,7 +93,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
         // Budget Rule Planner Configuration
         item {
             Text(
-                text = "Budget Target Planner",
+                text = stringResource(R.string.budget_target_planner),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -96,7 +102,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
         item {
             PremiumCard {
                 Text(
-                    text = "Distribute your income target percentages (must sum to 100%):",
+                    text = stringResource(R.string.distribute_income_percentages),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                 )
@@ -104,7 +110,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
 
                 // Sliders & Controls
                 PercentageControlRow(
-                    label = "Savings Target",
+                    label = stringResource(R.string.savings_target),
                     value = targetSavings,
                     onValueChange = {
                         targetSavings = it
@@ -113,13 +119,13 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                 )
 
                 PercentageControlRow(
-                    label = "Living Expenses Target",
+                    label = stringResource(R.string.living_expenses_target),
                     value = targetLiving,
                     onValueChange = { targetLiving = it }
                 )
 
                 PercentageControlRow(
-                    label = "Entertainment Target",
+                    label = stringResource(R.string.entertainment_target),
                     value = targetEnt,
                     onValueChange = { targetEnt = it }
                 )
@@ -134,14 +140,14 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                 ) {
                     Column {
                         Text(
-                            text = String.format("Current Sum: %.0f%%", sumPercentage),
+                            text = stringResource(R.string.current_sum, String.format("%.0f%%", sumPercentage)),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
                             color = if (isSumValid) IncomeGreen else MaterialTheme.colorScheme.error
                         )
                         if (!isSumValid) {
                             Text(
-                                text = "Percentages must equal 100%",
+                                text = stringResource(R.string.err_percentages_sum),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.error
                             )
@@ -155,7 +161,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                         enabled = isSumValid,
                         colors = ButtonDefaults.buttonColors(containerColor = IncomeGreen)
                     ) {
-                        Text("Apply Targets")
+                        Text(stringResource(R.string.apply_targets))
                     }
                 }
 
@@ -165,7 +171,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
 
                 // Preset Buttons
                 Text(
-                    text = "Quick Presets",
+                    text = stringResource(R.string.quick_presets),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
@@ -176,7 +182,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PresetButton(
-                        text = "50/30/20 (Standard)",
+                        text = stringResource(R.string.preset_standard),
                         onClick = {
                             targetLiving = 50.0
                             targetEnt = 30.0
@@ -186,7 +192,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                         modifier = Modifier.weight(1f)
                     )
                     PresetButton(
-                        text = "70/10/20 (Frugal)",
+                        text = stringResource(R.string.preset_frugal),
                         onClick = {
                             targetLiving = 70.0
                             targetEnt = 10.0
@@ -196,7 +202,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                         modifier = Modifier.weight(1f)
                     )
                     PresetButton(
-                        text = "40/20/40 (Aggressive)",
+                        text = stringResource(R.string.preset_aggressive),
                         onClick = {
                             targetLiving = 40.0
                             targetEnt = 20.0
@@ -212,7 +218,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
         // Calculator Growth Projector
         item {
             Text(
-                text = "Savings Growth Projector",
+                text = stringResource(R.string.savings_growth_projector),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -223,14 +229,14 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                 backgroundColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
             ) {
                 Text(
-                    text = "Compound Interest Estimator (5% Annual Return)",
+                    text = stringResource(R.string.compound_interest_estimator),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = AccentOrange
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "If you save your recommended amount of ₹${String.format("%.2f", viewModel.recommendedSavingsAmount)} per month:",
+                    text = stringResource(R.string.save_recommended_info, String.format("₹%.2f", viewModel.recommendedSavingsAmount)),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -238,7 +244,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                 val monthlySavings = viewModel.recommendedSavingsAmount
                 if (monthlySavings <= 0) {
                     Text(
-                        text = "Enter income in the Income tab to see projected future savings!",
+                        text = stringResource(R.string.enter_income_growth_info),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
@@ -263,7 +269,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Manual Savings Log",
+                    text = stringResource(R.string.manual_savings_log),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -273,7 +279,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     modifier = Modifier.height(32.dp)
                 ) {
-                    Text("Add Saving", fontSize = 12.sp)
+                    Text(stringResource(R.string.add_saving), fontSize = 12.sp)
                 }
             }
         }
@@ -287,7 +293,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "No manual savings entries.",
+                        text = stringResource(R.string.no_manual_savings),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
@@ -312,7 +318,7 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
 
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
-            title = { Text("Log Savings Manually", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.log_savings_manually), fontWeight = FontWeight.Bold) },
             text = {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -321,26 +327,26 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("Title (e.g. Emergency Fund Transfer)") },
+                        label = { Text(stringResource(R.string.title_placeholder_saving)) },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = amountStr,
                         onValueChange = { amountStr = it },
-                        label = { Text("Amount (₹)") },
+                        label = { Text(stringResource(R.string.amount_label)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = goal,
                         onValueChange = { goal = it },
-                        label = { Text("Goal Name (e.g. Car Fund, Retirement)") },
+                        label = { Text(stringResource(R.string.goal_name_placeholder)) },
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     if (showError) {
                         Text(
-                            text = "Please enter a valid title and amount.",
+                            text = stringResource(R.string.err_valid_title_amount),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -365,12 +371,12 @@ fun SavingsScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = IncomeGreen)
                 ) {
-                    Text("Add")
+                    Text(stringResource(R.string.add))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showAddDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -466,8 +472,9 @@ fun ProjectionBlock(years: Int, monthly: Double) {
             modifier = Modifier.padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            val yearLabel = if (years == 1) stringResource(R.string.label_year) else stringResource(R.string.label_years)
             Text(
-                text = "$years ${if (years == 1) "Year" else "Years"}",
+                text = "$years $yearLabel",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)

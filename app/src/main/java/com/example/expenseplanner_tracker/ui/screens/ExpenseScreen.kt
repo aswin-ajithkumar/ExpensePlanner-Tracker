@@ -17,17 +17,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.expenseplanner_tracker.R
 import com.example.expenseplanner_tracker.model.ExpenseCategory
 import com.example.expenseplanner_tracker.model.TransactionType
+import com.example.expenseplanner_tracker.model.displayNameRes
 import com.example.expenseplanner_tracker.ui.ExpenseViewModel
 import com.example.expenseplanner_tracker.ui.components.*
 import android.app.DatePickerDialog
-import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
@@ -41,7 +42,6 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @SuppressLint("DefaultLocale")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,6 +51,9 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
 
     val expenseList = viewModel.filteredTransactions.filter { it.type == TransactionType.EXPENSE }
     val totalExpenses = viewModel.totalExpenses
+
+    val pdfSuccessMsg = stringResource(R.string.toast_pdf_success)
+    val pdfFailedMsg = stringResource(R.string.toast_pdf_failed)
 
     val exportPdfLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/pdf")
@@ -74,9 +77,9 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                     )
                 }
                 if (success) {
-                    Toast.makeText(context, "PDF Report exported successfully!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, pdfSuccessMsg, Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(context, "Failed to export PDF Report.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, pdfFailedMsg, Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -138,7 +141,7 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                     borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.3f)
                 ) {
                     Text(
-                        text = "TOTAL RECORDED EXPENSES",
+                        text = stringResource(R.string.total_recorded_expenses),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.error
@@ -153,11 +156,10 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                 }
             }
 
-            // Categories Grid
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Expense Breakdown",
+                        text = stringResource(R.string.expense_breakdown),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -166,19 +168,19 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         CategoryBreakdownCard(
-                            title = "Savings",
+                            title = stringResource(ExpenseCategory.SAVINGS.displayNameRes),
                             amount = viewModel.expenseSavings,
                             color = IncomeGreen,
                             modifier = Modifier.weight(1f)
                         )
                         CategoryBreakdownCard(
-                            title = "Living",
+                            title = stringResource(ExpenseCategory.LIVING_EXPENSES.displayNameRes),
                             amount = viewModel.livingExpenses,
                             color = LivingBlue,
                             modifier = Modifier.weight(1f)
                         )
                         CategoryBreakdownCard(
-                            title = "Entertainment",
+                            title = stringResource(ExpenseCategory.ENTERTAINMENT.displayNameRes),
                             amount = viewModel.entertainmentExpenses,
                             color = EntertainmentPurple,
                             modifier = Modifier.weight(1f)
@@ -190,7 +192,7 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
             // Expenses Header
             item {
                 Text(
-                    text = "Tracked Expenses",
+                    text = stringResource(R.string.tracked_expenses),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -205,7 +207,7 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "No expenses recorded. Tap the + button to add one!",
+                            text = stringResource(R.string.no_expenses_recorded),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                         )
@@ -219,9 +221,7 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                     )
                 }
             }
-        }
-
-        // Floating Action Button
+        }         // Floating Action Button
         FloatingActionButton(
             onClick = { showAddDialog = true },
             modifier = Modifier
@@ -230,7 +230,7 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
             containerColor = MaterialTheme.colorScheme.error,
             contentColor = MaterialTheme.colorScheme.onError
         ) {
-            Icon(Icons.Default.Add, contentDescription = "Add Expense")
+            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.record_expense))
         }
 
         // Add Expense Dialog
@@ -242,7 +242,6 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
             var showError by remember { mutableStateOf(false) }
             var description by remember { mutableStateOf("") }
 
-            val context = LocalContext.current
             var selectedDate by remember { mutableStateOf(Calendar.getInstance()) }
             val datePickerDialog = remember {
                 DatePickerDialog(
@@ -262,7 +261,7 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
 
             AlertDialog(
                 onDismissRequest = { showAddDialog = false },
-                title = { Text("Record Expense", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.record_expense), fontWeight = FontWeight.Bold) },
                 text = {
                     Column(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -271,14 +270,14 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                         OutlinedTextField(
                             value = title,
                             onValueChange = { title = it },
-                            label = { Text("Title (e.g. Weekly Grocery)") },
+                            label = { Text(stringResource(R.string.title_placeholder_expense)) },
                             modifier = Modifier.fillMaxWidth()
                         )
                         
                         OutlinedTextField(
                             value = amountStr,
                             onValueChange = { amountStr = it },
-                            label = { Text("Amount (₹)") },
+                            label = { Text(stringResource(R.string.amount_label)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -286,10 +285,10 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                         // Category Dropdown Selection Box
                         Box(modifier = Modifier.fillMaxWidth()) {
                             OutlinedTextField(
-                                value = selectedCategory.displayName,
+                                value = stringResource(selectedCategory.displayNameRes),
                                 onValueChange = {},
                                 readOnly = true,
-                                label = { Text("Classification Group") },
+                                label = { Text(stringResource(R.string.classification_group)) },
                                 trailingIcon = {
                                     Icon(
                                         imageVector = Icons.Default.ArrowDropDown,
@@ -311,7 +310,7 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                             ) {
                                 ExpenseCategory.entries.forEach { category ->
                                     DropdownMenuItem(
-                                        text = { Text(category.displayName) },
+                                        text = { Text(stringResource(category.displayNameRes)) },
                                         onClick = {
                                             selectedCategory = category
                                             dropdownExpanded = false
@@ -331,7 +330,7 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column {
-                                Text("Transaction Date", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                                Text(stringResource(R.string.transaction_date), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault()).format(selectedDate.time),
@@ -340,20 +339,20 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                                 )
                             }
                             TextButton(onClick = { datePickerDialog.show() }) {
-                                Text("Select Date")
+                                Text(stringResource(R.string.select_date))
                             }
                         }
 
                         OutlinedTextField(
                             value = description,
                             onValueChange = { description = it },
-                            label = { Text("Description (Optional)") },
+                            label = { Text(stringResource(R.string.description_optional)) },
                             modifier = Modifier.fillMaxWidth()
                         )
 
                         if (showError) {
                             Text(
-                                text = "Please enter a valid title and amount.",
+                                text = stringResource(R.string.err_valid_title_amount),
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -380,12 +379,12 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Text("Add")
+                        Text(stringResource(R.string.add))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showAddDialog = false }) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.cancel))
                     }
                 }
             )

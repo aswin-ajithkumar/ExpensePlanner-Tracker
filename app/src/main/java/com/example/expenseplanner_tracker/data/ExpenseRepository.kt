@@ -48,6 +48,14 @@ class ExpenseRepository(context: Context) {
         prefs.edit().putString("theme_mode", mode).apply()
     }
 
+    fun getLanguageCode(): String {
+        return prefs.getString("language_code", "SYSTEM") ?: "SYSTEM"
+    }
+
+    fun saveLanguageCode(code: String) {
+        prefs.edit().putString("language_code", code).apply()
+    }
+
     private fun serializeTransaction(t: Transaction): String {
         val categoryStr = t.category?.name ?: "null"
         val sourceOrGoalStr = t.sourceOrGoal ?: "null"
