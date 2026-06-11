@@ -48,6 +48,7 @@ import com.example.expenseplanner_tracker.ui.screens.DashboardScreen
 import com.example.expenseplanner_tracker.ui.screens.ExpenseScreen
 import com.example.expenseplanner_tracker.ui.screens.IncomeScreen
 import com.example.expenseplanner_tracker.ui.screens.SavingsScreen
+import com.example.expenseplanner_tracker.ui.screens.SplashScreenView
 import com.example.expenseplanner_tracker.util.LocalActivity
 import com.example.expenseplanner_tracker.ui.theme.*
 import java.text.SimpleDateFormat
@@ -84,7 +85,12 @@ class MainActivity : ComponentActivity() {
                     else -> isSystemInDarkTheme()
                 }
                 ExpensePlannerTrackerTheme(darkTheme = isDarkTheme) {
-                    MainAppScreen(viewModel = viewModel)
+                    var showSplashScreen by remember { mutableStateOf(true) }
+                    if (showSplashScreen) {
+                        SplashScreenView(onSplashFinished = { showSplashScreen = false })
+                    } else {
+                        MainAppScreen(viewModel = viewModel)
+                    }
                 }
             }
         }
@@ -317,6 +323,7 @@ fun ProfileIcon(tint: Color) {
     }
 }
 
+/*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuickAddTransactionDialog(
@@ -571,4 +578,4 @@ fun QuickAddTransactionDialog(
             }
         }
     )
-}
+}*/
