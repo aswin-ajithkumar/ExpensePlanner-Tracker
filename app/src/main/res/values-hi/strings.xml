@@ -116,4 +116,9 @@
     <string name="lang_spanish">Español (स्पैनिश)</string>
     <string name="lang_hindi">हिन्दी</string>
     <string name="tagline">अपनी संपत्ति को ट्रैक करें, योजना बनाएं और बढ़ाएं</string>
+    <string name="delete_expense_title">व्यय हटाएं</string>
+    <string name="delete_expense_message">क्या आप निश्चित रूप से इस व्यय को हटाना चाहते हैं?</string>
+    <string name="action_delete">हटाएं</string>
+    <string name="delete_income_title">आय हटाएं</string>
+    <string name="delete_income_message">क्या आप निश्चित रूप से इस आय स्रोत को हटाना चाहते हैं?</string>
 </resources>

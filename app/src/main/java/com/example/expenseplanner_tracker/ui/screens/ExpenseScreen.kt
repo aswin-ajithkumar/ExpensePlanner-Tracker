@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.expenseplanner_tracker.R
 import com.example.expenseplanner_tracker.model.ExpenseCategory
+import com.example.expenseplanner_tracker.model.Transaction
 import com.example.expenseplanner_tracker.model.TransactionType
 import com.example.expenseplanner_tracker.model.displayNameRes
 import com.example.expenseplanner_tracker.ui.ExpenseViewModel
@@ -53,6 +54,7 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
 
     val expenseList = viewModel.filteredTransactions.filter { it.type == TransactionType.EXPENSE }
     val totalExpenses = viewModel.totalExpenses
+    var transactionToDelete by remember { mutableStateOf<Transaction?>(null) }
 
     val pdfSuccessMsg = stringResource(R.string.toast_pdf_success)
     val pdfFailedMsg = stringResource(R.string.toast_pdf_failed)
@@ -219,7 +221,7 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                 items(expenseList, key = { it.id }) { tx ->
                     TransactionRow(
                         transaction = tx,
-                        onDelete = { viewModel.deleteTransaction(tx) }
+                        onDelete = { transactionToDelete = tx }
                     )
                 }
             }
@@ -386,6 +388,31 @@ fun ExpenseScreen(viewModel: ExpenseViewModel, modifier: Modifier = Modifier) {
                 },
                 dismissButton = {
                     TextButton(onClick = { showAddDialog = false }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                }
+            )
+        }
+
+        // Delete Confirmation Dialog
+        transactionToDelete?.let { tx ->
+            AlertDialog(
+                onDismissRequest = { transactionToDelete = null },
+                title = { Text(stringResource(R.string.delete_expense_title), fontWeight = FontWeight.Bold) },
+                text = { Text(stringResource(R.string.delete_expense_message)) },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            viewModel.deleteTransaction(tx)
+                            transactionToDelete = null
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    ) {
+                        Text(stringResource(R.string.action_delete))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { transactionToDelete = null }) {
                         Text(stringResource(R.string.cancel))
                     }
                 }

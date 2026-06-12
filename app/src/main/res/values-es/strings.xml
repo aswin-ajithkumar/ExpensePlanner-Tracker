@@ -116,4 +116,9 @@
     <string name="lang_spanish">Español</string>
     <string name="lang_hindi">Hindi (Hindi)</string>
     <string name="tagline">Seguimiento, planificación y crecimiento de tu riqueza</string>
+    <string name="delete_expense_title">Eliminar gasto</string>
+    <string name="delete_expense_message">¿Estás seguro de que deseas eliminar este gasto?</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="delete_income_title">Eliminar ingreso</string>
+    <string name="delete_income_message">¿Estás seguro de que deseas eliminar esta fuente de ingresos?</string>
 </resources>
